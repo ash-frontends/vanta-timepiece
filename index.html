@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>VANTA — Obsidian Series I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Cormorant Garamond', 'serif'],
+        body: ['Outfit', 'sans-serif'],
+      },
+      colors: {
+        obsidian: '#0D0D0F',
+        charcoal: '#1A1A1E',
+        carbon: '#252529',
+        ash: '#3A3A3F',
+        stone: '#8A8A8F',
+        mist: '#C4C4C8',
+        pearl: '#EEEEED',
+        gold: '#B8976A',
+        bronze: '#9A7B52',
+        champagne: '#D4B896',
+      },
+      animation: {
+        'fade-up': 'fadeUp 0.8s ease forwards',
+        'fade-in': 'fadeIn 0.6s ease forwards',
+        'slide-in': 'slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'shimmer': 'shimmer 2.5s infinite',
+      }
+    }
+  }
+}
+</script>
+<style>
+  :root {
+    --accent: #B8976A;
+    --accent-light: #D4B896;
+    --accent-dark: #9A7B52;
+    --bg-primary: #0D0D0F;
+    --bg-secondary: #1A1A1E;
+    --text-primary: #EEEEED;
+    --text-secondary: #8A8A8F;
+    --transition-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(184,151,106,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+  }
+  body.hover-active #cursor { width: 6px; height: 6px; }
+  body.hover-active #cursor-ring { width: 52px; height: 52px; border-color: rgba(184,151,106,0.7); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes rotate-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  @keyframes scanline {
+    0% { top: 0%; }
+    100% { top: 100%; }
+  }
+
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s ease, transform 0.9s var(--transition-smooth); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  .shimmer-text {
+    background: linear-gradient(90deg, #B8976A 0%, #D4B896 30%, #EEEEED 50%, #D4B896 70%, #B8976A 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+  }
+
+  .watch-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .watch-svg {
+    filter: drop-shadow(0 0 60px rgba(184,151,106,0.15)) drop-shadow(0 40px 80px rgba(0,0,0,0.8));
+    transition: filter 0.6s ease, transform 0.6s var(--transition-smooth);
+  }
+  .watch-svg:hover {
+    filter: drop-shadow(0 0 80px rgba(184,151,106,0.25)) drop-shadow(0 40px 100px rgba(0,0,0,0.9));
+    transform: translateY(-8px) rotate(2deg);
+  }
+
+  .orbit-ring {
+    position: absolute;
+    border: 1px solid rgba(184,151,106,0.08);
+    border-radius: 50%;
+    animation: rotate-slow 20s linear infinite;
+  }
+  .orbit-ring-2 {
+    animation-duration: 35s;
+    animation-direction: reverse;
+  }
+
+  .variant-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: none;
+    transition: all 0.3s var(--transition-smooth);
+    overflow: hidden;
+  }
+  .variant-btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+  .variant-btn.active::after {
+    border-color: var(--accent);
+  }
+  .variant-btn:hover { transform: scale(1.15); }
+
+  .qty-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(184,151,106,0.3);
+    background: transparent;
+    color: var(--accent);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: none;
+    transition: all 0.2s ease;
+    font-size: 16px;
+    font-family: 'Outfit', sans-serif;
+  }
+  .qty-btn:hover { background: rgba(184,151,106,0.1); border-color: var(--accent); }
+
+  .cta-primary {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #B8976A, #9A7B52);
+    color: #0D0D0F;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    padding: 18px 48px;
+    border-radius: 2px;
+    cursor: none;
+    transition: all 0.3s ease;
+    border: none;
+    font-family: 'Outfit', sans-serif;
+  }
+  .cta-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #D4B896, #B8976A);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .cta-primary:hover::before { opacity: 1; }
+  .cta-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(184,151,106,0.25); }
+  .cta-primary span { position: relative; z-index: 1; }
+
+  .cta-secondary {
+    background: transparent;
+    border: 1px solid rgba(184,151,106,0.4);
+    color: var(--accent);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 18px 36px;
+    border-radius: 2px;
+    cursor: none;
+    transition: all 0.3s ease;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+  }
+  .cta-secondary:hover { background: rgba(184,151,106,0.06); border-color: var(--accent); }
+
+  /* Sticky bar */
+  #sticky-bar {
+    transform: translateY(100%);
+    transition: transform 0.5s var(--transition-smooth);
+  }
+  #sticky-bar.visible { transform: translateY(0); }
+
+  /* Inventory pulse */
+  .inv-dot {
+    width: 8px;
+    height: 8px;
+    background: #E8A87C;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .inv-dot::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: rgba(232,168,124,0.4);
+    animation: pulse-ring 1.8s ease-out infinite;
+  }
+
+  /* Tab underline */
+  .tab-btn {
+    position: relative;
+    padding-bottom: 8px;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    cursor: none;
+    transition: color 0.3s ease;
+    font-family: 'Outfit', sans-serif;
+    background: none;
+    border: none;
+  }
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: width 0.4s var(--transition-smooth);
+  }
+  .tab-btn.active, .tab-btn:hover { color: var(--text-primary); }
+  .tab-btn.active::after { width: 100%; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.4s ease forwards; }
+
+  /* Star rating */
+  .star { color: var(--accent); font-size: 14px; }
+
+  /* Feature icon box */
+  .feat-box {
+    border: 1px solid rgba(184,151,106,0.12);
+    background: rgba(184,151,106,0.03);
+    border-radius: 4px;
+    padding: 28px 24px;
+    transition: all 0.4s ease;
+  }
+  .feat-box:hover {
+    border-color: rgba(184,151,106,0.3);
+    background: rgba(184,151,106,0.06);
+    transform: translateY(-4px);
+  }
+
+  /* Review card */
+  .review-card {
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    border-radius: 6px;
+    padding: 28px;
+    transition: all 0.4s ease;
+  }
+  .review-card:hover { border-color: rgba(184,151,106,0.2); background: rgba(184,151,106,0.03); }
+
+  /* Scanline effect on hero */
+  .scanline-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.015;
+  }
+  .scanline-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(255,255,255,0.8);
+    animation: scanline 6s linear infinite;
+  }
+
+  /* Noise texture overlay */
+  .noise::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nav-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    cursor: none;
+    transition: color 0.3s ease;
+    font-weight: 300;
+  }
+  .nav-link:hover { color: var(--accent); }
+
+  /* Progress bar for delivery */
+  .progress-bar {
+    height: 2px;
+    background: rgba(184,151,106,0.15);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+    border-radius: 1px;
+    transition: width 1.2s var(--transition-smooth);
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    #cursor, #cursor-ring { display: none; }
+    .watch-svg { transform: none !important; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: rgba(184,151,106,0.3); border-radius: 2px; }
+
+  .line-through-text {
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 0.85em;
+  }
+  .line-through-text::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--text-secondary);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px solid rgba(184,151,106,0.25);
+    border-radius: 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  .separator {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body class="noise">
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ═══════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════ -->
+<nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-16 py-6" style="background: linear-gradient(to bottom, rgba(13,13,15,0.95), transparent); backdrop-filter: blur(20px);">
+  <div class="flex items-center gap-8">
+    <a href="#" class="nav-link">Heritage</a>
+    <a href="#" class="nav-link">Craft</a>
+  </div>
+  <div class="text-center">
+    <span class="shimmer-text" style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; letter-spacing: 0.35em; font-weight: 300;">VANTA</span>
+  </div>
+  <div class="flex items-center gap-8">
+    <a href="#" class="nav-link">Atelier</a>
+    <a href="#" class="nav-link">Reserve</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     HERO
+═══════════════════════════════════════ -->
+<section id="hero" class="relative min-h-screen flex items-center overflow-hidden" style="background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(184,151,106,0.06) 0%, transparent 60%), var(--bg-primary);">
+  <div class="scanline-wrap"></div>
+
+  <!-- Ambient blobs -->
+  <div class="absolute pointer-events-none" style="top: 20%; left: 5%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(184,151,106,0.04) 0%, transparent 70%); border-radius: 50%;"></div>
+  <div class="absolute pointer-events-none" style="bottom: 10%; right: 5%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(184,151,106,0.03) 0%, transparent 70%); border-radius: 50%;"></div>
+
+  <div class="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-16 pt-24 pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <!-- LEFT: Copy -->
+      <div class="order-2 lg:order-1">
+        <div class="reveal mb-6">
+          <span class="badge">
+            <span style="width:5px;height:5px;background:var(--accent);border-radius:50%;display:inline-block;"></span>
+            Series I · Limited Edition
+          </span>
+        </div>
+
+        <div class="reveal" style="transition-delay: 0.1s;">
+          <h1 style="font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1.0; font-weight: 300; letter-spacing: -0.01em;">
+            <span style="color: var(--text-primary);">The</span><br>
+            <em id="hero-title" style="color: var(--accent); font-style: italic;">Obsidian</em><br>
+            <span style="color: var(--text-primary);">Timepiece</span>
+          </h1>
+        </div>
+
+        <div class="reveal my-8" style="transition-delay: 0.2s;">
+          <div class="separator"></div>
+        </div>
+
+        <div class="reveal" style="transition-delay: 0.25s;">
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.85; font-weight: 300; max-width: 420px;">
+            Sculpted from aerospace-grade obsidian ceramic. Every facet a deliberate act of reduction. Worn by those who understand that true luxury speaks in silence.
+          </p>
+        </div>
+
+        <!-- Inventory -->
+        <div class="reveal mt-8 mb-8" style="transition-delay: 0.3s;">
+          <div class="flex items-center gap-3">
+            <div class="inv-dot"></div>
+            <span id="inv-text" style="font-size: 0.75rem; letter-spacing: 0.1em; color: #E8A87C; font-weight: 300;">Only <strong id="inv-count">7</strong> pieces remaining in <strong id="inv-variant">Matte Obsidian</strong></span>
+          </div>
+        </div>
+
+        <!-- Variants -->
+        <div class="reveal mb-8" style="transition-delay: 0.35s;">
+          <p style="font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 14px;">Select Finish — <span id="variant-label" style="color: var(--accent);">Matte Obsidian</span></p>
+          <div class="flex gap-4">
+            <button class="variant-btn active" data-variant="obsidian" style="background: linear-gradient(135deg, #1A1A1F, #0D0D10);" title="Matte Obsidian"></button>
+            <button class="variant-btn" data-variant="onyx" style="background: linear-gradient(135deg, #2A2215, #1A1508);" title="Aged Bronze"></button>
+            <button class="variant-btn" data-variant="slate" style="background: linear-gradient(135deg, #2C2C30, #3A3A3F);" title="Carbon Slate"></button>
+            <button class="variant-btn" data-variant="ivory" style="background: linear-gradient(135deg, #D8D0C4, #EDE8E0);" title="Ivory Stone"></button>
+          </div>
+        </div>
+
+        <!-- Price + Quantity -->
+        <div class="reveal" style="transition-delay: 0.4s;">
+          <div class="flex items-baseline gap-4 mb-6">
+            <span id="price-display" style="font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 300; color: var(--text-primary); transition: all 0.4s ease;">$2,400</span>
+            <span id="original-price" class="line-through-text">$2,950</span>
+            <span style="font-size: 0.65rem; letter-spacing: 0.12em; color: #6AB187; padding: 3px 10px; border: 1px solid rgba(106,177,135,0.25); border-radius: 20px;">SAVE 18%</span>
+          </div>
+
+          <div class="flex items-center gap-4 mb-6">
+            <div class="flex items-center gap-2">
+              <button class="qty-btn" id="qty-minus">−</button>
+              <span id="qty-display" style="width: 36px; text-align: center; font-size: 0.9rem; font-weight: 300;">1</span>
+              <button class="qty-btn" id="qty-plus">+</button>
+            </div>
+            <span style="font-size: 0.7rem; color: var(--text-secondary); letter-spacing: 0.05em;">piece</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button class="cta-primary" id="main-cta" onclick="handlePurchase()"><span>Reserve Yours — Express Checkout</span></button>
+            <button class="cta-secondary" onclick="handleWishlist()">Add to Wishlist</button>
+          </div>
+        </div>
+
+        <!-- Trust micro badges -->
+        <div class="reveal mt-8 flex flex-wrap gap-6" style="transition-delay: 0.5s;">
+          <div class="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span style="font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 0.05em;">Authenticity Certificate</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent);"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h6l-3 5-3-5z M16 11l3 2 2-1"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span style="font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 0.05em;">48-Hour White Glove Delivery</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent);"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span style="font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 0.05em;">5-Year Artisan Warranty</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Watch Visual -->
+      <div class="order-1 lg:order-2 flex justify-center items-center relative">
+        <div class="orbit-ring" style="width: 480px; height: 480px;"></div>
+        <div class="orbit-ring orbit-ring-2" style="width: 360px; height: 360px;"></div>
+        <div class="watch-container reveal" style="transition-delay: 0.15s;">
+          <svg id="watch-svg" class="watch-svg" viewBox="0 0 320 480" xmlns="http://www.w3.org/2000/svg" style="width: min(320px, 85vw); height: auto;">
+            <!-- Strap top -->
+            <rect id="strap-top" x="120" y="20" width="80" height="90" rx="8" fill="#1A1A1F"/>
+            <rect x="128" y="28" width="64" height="74" rx="5" fill="#141418"/>
+            <!-- Strap buckle holes -->
+            <rect x="140" y="38" width="8" height="3" rx="1.5" fill="#2A2A2E" opacity="0.8"/>
+            <rect x="140" y="48" width="8" height="3" rx="1.5" fill="#2A2A2E" opacity="0.8"/>
+            <rect x="140" y="58" width="8" height="3" rx="1.5" fill="#2A2A2E" opacity="0.8"/>
+            <rect x="172" y="38" width="8" height="3" rx="1.5" fill="#2A2A2E" opacity="0.8"/>
+            <rect x="172" y="48" width="8" height="3" rx="1.5" fill="#2A2A2E" opacity="0.8"/>
+            <rect x="172" y="58" width="8" height="3" rx="1.5" fill="#2A2A2E" opacity="0.8"/>
+
+            <!-- Case body -->
+            <rect id="case-body" x="82" y="108" width="156" height="164" rx="30" fill="#0F0F13"/>
+            <!-- Case rim/bezel -->
+            <rect id="bezel" x="88" y="114" width="144" height="152" rx="26" fill="none" stroke="#B8976A" stroke-width="1.2" opacity="0.6"/>
+            <!-- Inner dial bg -->
+            <rect id="dial-bg" x="96" y="122" width="128" height="136" rx="22" fill="#0D0D10"/>
+            <!-- Subtle dial texture rings -->
+            <circle cx="160" cy="190" r="56" fill="none" stroke="rgba(184,151,106,0.06)" stroke-width="0.5"/>
+            <circle cx="160" cy="190" r="44" fill="none" stroke="rgba(184,151,106,0.06)" stroke-width="0.5"/>
+            <circle cx="160" cy="190" r="32" fill="none" stroke="rgba(184,151,106,0.04)" stroke-width="0.5"/>
+
+            <!-- Hour markers -->
+            <line x1="160" y1="134" x2="160" y2="142" stroke="#B8976A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="186" y1="137.5" x2="183" y2="145" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="207.5" y1="148" x2="202" y2="153.5" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="218" y1="165" x2="210" y2="168" stroke="#B8976A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="218" y1="190" x2="210" y2="190" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="218" y1="216" x2="210" y2="213" stroke="#B8976A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="207.5" y1="232" x2="202" y2="226.5" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="186" y1="242.5" x2="183" y2="235" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="160" y1="246" x2="160" y2="238" stroke="#B8976A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="134" y1="242.5" x2="137" y2="235" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="112.5" y1="232" x2="118" y2="226.5" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="102" y1="216" x2="110" y2="213" stroke="#B8976A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="102" y1="190" x2="110" y2="190" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="102" y1="165" x2="110" y2="168" stroke="#B8976A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="112.5" y1="148" x2="118" y2="153.5" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+            <line x1="134" y1="137.5" x2="137" y2="145" stroke="#B8976A" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+
+            <!-- Crown -->
+            <rect x="236" y="183" width="10" height="14" rx="3" fill="#1F1F24" stroke="#B8976A" stroke-width="0.8" opacity="0.8"/>
+
+            <!-- Brand name on dial -->
+            <text x="160" y="165" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="10" letter-spacing="4" fill="#B8976A" opacity="0.7">VANTA</text>
+            <text x="160" y="176" text-anchor="middle" font-family="Outfit, sans-serif" font-size="5" letter-spacing="2" fill="#8A8A8F" opacity="0.6">SWITZERLAND</text>
+
+            <!-- Hour hand -->
+            <g id="hour-hand" transform-origin="160 190">
+              <rect x="158.2" y="148" width="3.6" height="46" rx="1.8" fill="#B8976A"/>
+            </g>
+            <!-- Minute hand -->
+            <g id="minute-hand" transform-origin="160 190">
+              <rect x="159" y="140" width="2" height="54" rx="1" fill="#EEEEED"/>
+            </g>
+            <!-- Second hand -->
+            <g id="second-hand" transform-origin="160 190">
+              <rect x="159.5" y="136" width="1" height="60" rx="0.5" fill="#E8A87C"/>
+              <rect x="159.5" y="196" width="1" height="16" rx="0.5" fill="#E8A87C" opacity="0.6"/>
+            </g>
+            <!-- Center cap -->
+            <circle cx="160" cy="190" r="4" fill="#B8976A"/>
+            <circle cx="160" cy="190" r="2" fill="#0D0D10"/>
+
+            <!-- Date window -->
+            <rect x="181" y="187" width="16" height="11" rx="2" fill="#141418" stroke="#B8976A" stroke-width="0.6" opacity="0.6"/>
+            <text id="date-text" x="189" y="196" text-anchor="middle" font-family="Outfit, sans-serif" font-size="7" fill="#C4C4C8" opacity="0.9">14</text>
+
+            <!-- Strap bottom -->
+            <rect id="strap-bot" x="120" y="274" width="80" height="90" rx="8" fill="#1A1A1F"/>
+            <rect x="128" y="282" width="64" height="74" rx="5" fill="#141418"/>
+            <!-- Buckle on strap bottom -->
+            <rect x="148" y="320" width="24" height="16" rx="3" fill="none" stroke="#B8976A" stroke-width="1" opacity="0.7"/>
+            <line x1="148" y1="328" x2="172" y2="328" stroke="#B8976A" stroke-width="0.8" opacity="0.5"/>
+            <!-- Buckle pin -->
+            <rect x="158" y="316" width="4" height="24" rx="2" fill="#B8976A" opacity="0.8"/>
+
+            <!-- Glossy reflection on case -->
+            <rect x="96" y="122" width="128" height="50" rx="22" fill="url(#glossReflect)" opacity="0.08"/>
+            <defs>
+              <linearGradient id="glossReflect" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="white" stop-opacity="1"/>
+                <stop offset="100%" stop-color="white" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <!-- Floating spec tags -->
+          <div class="absolute top-4 right-0 reveal" style="transition-delay: 0.5s;">
+            <div style="background: rgba(13,13,15,0.85); border: 1px solid rgba(184,151,106,0.2); border-radius: 4px; padding: 10px 14px; backdrop-filter: blur(10px);">
+              <p style="font-size: 0.6rem; color: var(--text-secondary); letter-spacing: 0.12em; text-transform: uppercase;">Case Material</p>
+              <p style="font-size: 0.78rem; color: var(--text-primary); font-weight: 300; margin-top: 2px;">Obsidian Ceramic</p>
+            </div>
+          </div>
+          <div class="absolute bottom-16 -left-4 reveal" style="transition-delay: 0.55s;">
+            <div style="background: rgba(13,13,15,0.85); border: 1px solid rgba(184,151,106,0.2); border-radius: 4px; padding: 10px 14px; backdrop-filter: blur(10px);">
+              <p style="font-size: 0.6rem; color: var(--text-secondary); letter-spacing: 0.12em; text-transform: uppercase;">Movement</p>
+              <p style="font-size: 0.78rem; color: var(--text-primary); font-weight: 300; margin-top: 2px;">Cal. V-01 · In-House</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 reveal" style="transition-delay: 0.8s;">
+    <span style="font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary);">Discover</span>
+    <div style="width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent), transparent); animation: fadeIn 1s ease 1s both;"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SPECS / TABS
+═══════════════════════════════════════ -->
+<section class="py-24 px-6 md:px-16 max-w-7xl mx-auto">
+  <div class="reveal text-center mb-16">
+    <p style="font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px;">Engineered Perfection</p>
+    <h2 style="font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 300;">What Sets It Apart</h2>
+  </div>
+
+  <!-- Tab nav -->
+  <div class="reveal flex justify-center gap-10 mb-12 border-b" style="border-color: rgba(255,255,255,0.06);">
+    <button class="tab-btn active" data-tab="craft">Craft</button>
+    <button class="tab-btn" data-tab="specs">Specifications</button>
+    <button class="tab-btn" data-tab="movement">Movement</button>
+  </div>
+
+  <!-- Tab: Craft -->
+  <div class="tab-content active" id="tab-craft">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="feat-box reveal">
+        <div class="mb-5">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color: var(--accent);">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; margin-bottom: 8px;">Obsidian Ceramic</h3>
+        <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.8; font-weight: 300;">Fired at 1,600°C. Harder than sapphire glass. Impervious to scratches, temperature, and time. Each case requires 72 hours of precision machining.</p>
+      </div>
+      <div class="feat-box reveal" style="transition-delay: 0.1s;">
+        <div class="mb-5">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color: var(--accent);">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; margin-bottom: 8px;">In-House Calibre</h3>
+        <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.8; font-weight: 300;">The V-01 movement, built entirely in our Geneva atelier. 312 individual components. 72-hour power reserve. Accurate to ±1 second per day.</p>
+      </div>
+      <div class="feat-box reveal" style="transition-delay: 0.2s;">
+        <div class="mb-5">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color: var(--accent);">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; margin-bottom: 8px;">Artisan Guarantee</h3>
+        <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.8; font-weight: 300;">Five-year comprehensive warranty. Lifetime movement servicing at cost. Passed between generations — your VANTA appreciates with time.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Specs -->
+  <div class="tab-content" id="tab-specs">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-1 max-w-2xl mx-auto">
+      <div class="flex justify-between py-4" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em;">Case Diameter</span>
+        <span style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;">40mm</span>
+      </div>
+      <div class="flex justify-between py-4" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em;">Case Thickness</span>
+        <span style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;">9.4mm</span>
+      </div>
+      <div class="flex justify-between py-4" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em;">Water Resistance</span>
+        <span style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;">100m / 330ft</span>
+      </div>
+      <div class="flex justify-between py-4" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em;">Crystal</span>
+        <span style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;">Anti-reflective Sapphire</span>
+      </div>
+      <div class="flex justify-between py-4" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em;">Strap Width</span>
+        <span style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;">20mm · Interchangeable</span>
+      </div>
+      <div class="flex justify-between py-4" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em;">Weight</span>
+        <span style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;">68g (sans bracelet)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Movement -->
+  <div class="tab-content" id="tab-movement">
+    <div class="max-w-2xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+        <div class="text-center py-6" style="border: 1px solid rgba(184,151,106,0.12); border-radius: 4px;">
+          <p style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--accent);">312</p>
+          <p style="font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px;">Components</p>
+        </div>
+        <div class="text-center py-6" style="border: 1px solid rgba(184,151,106,0.12); border-radius: 4px;">
+          <p style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--accent);">72h</p>
+          <p style="font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px;">Power Reserve</p>
+        </div>
+        <div class="text-center py-6" style="border: 1px solid rgba(184,151,106,0.12); border-radius: 4px;">
+          <p style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--accent);">±1s</p>
+          <p style="font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px;">Daily Accuracy</p>
+        </div>
+        <div class="text-center py-6" style="border: 1px solid rgba(184,151,106,0.12); border-radius: 4px;">
+          <p style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--accent);">28.8k</p>
+          <p style="font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px;">VPH Frequency</p>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.9; font-weight: 300; text-align: center;">The Calibre V-01 represents eight years of independent research. A skeletonized rotor exposes the movement's heartbeat — each rotation visible through the sapphire caseback. COSC-certified. Chronometer-grade.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     DELIVERY & TRUST BAR
+═══════════════════════════════════════ -->
+<section class="py-20 px-6 md:px-16" style="background: linear-gradient(180deg, transparent, rgba(184,151,106,0.03), transparent); border-top: 1px solid rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.04);">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+      <div class="reveal">
+        <div class="flex justify-center mb-4">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--accent);">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 400; margin-bottom: 6px;">48-Hour Delivery</h4>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 300; line-height: 1.7;">White glove courier. Signature required. Insured to full value.</p>
+      </div>
+      <div class="reveal" style="transition-delay: 0.1s;">
+        <div class="flex justify-center mb-4">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--accent);">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+        </div>
+        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 400; margin-bottom: 6px;">Signature Packaging</h4>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 300; line-height: 1.7;">Handcrafted lacquered walnut box. Museum-grade foam interior.</p>
+      </div>
+      <div class="reveal" style="transition-delay: 0.2s;">
+        <div class="flex justify-center mb-4">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--accent);">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 400; margin-bottom: 6px;">Authenticated</h4>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 300; line-height: 1.7;">NFC-embedded certificate. Serial number on Ethereum blockchain.</p>
+      </div>
+      <div class="reveal" style="transition-delay: 0.3s;">
+        <div class="flex justify-center mb-4">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--accent);">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+          </svg>
+        </div>
+        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 400; margin-bottom: 6px;">Value Retention</h4>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 300; line-height: 1.7;">VANTA pieces historically appreciate 12–18% annually on resale.</p>
+      </div>
+    </div>
+
+    <!-- Delivery progress -->
+    <div class="reveal mt-16 max-w-lg mx-auto" style="transition-delay: 0.2s;">
+      <div class="flex justify-between mb-3">
+        <span style="font-size: 0.7rem; color: var(--text-secondary); letter-spacing: 0.08em;">Free shipping on orders over $500</span>
+        <span style="font-size: 0.7rem; color: var(--accent);">Unlocked ✓</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-bar" style="width: 0%;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     REVIEWS
+═══════════════════════════════════════ -->
+<section class="py-24 px-6 md:px-16 max-w-7xl mx-auto">
+  <div class="reveal text-center mb-16">
+    <div class="flex justify-center gap-1 mb-4">
+      <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+    </div>
+    <p style="font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px;">4.97 average · 284 verified owners</p>
+    <h2 style="font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 300;">Worn by Those Who Know</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Review 1 -->
+    <div class="review-card reveal">
+      <div class="flex gap-1 mb-4"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 300; line-height: 1.75; color: var(--mist); margin-bottom: 20px; font-style: italic;">"I've worn Patek, AP, and RM. The Vanta Obsidian occupies a dimension none of them touch — it doesn't announce itself. It simply is."</p>
+      <div class="flex items-center gap-3">
+        <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #2A2215, #3A3220); border: 1px solid rgba(184,151,106,0.3); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--accent); font-family: 'Cormorant Garamond', serif;">MK</div>
+        <div>
+          <p style="font-size: 0.8rem; color: var(--text-primary); font-weight: 400;">Marcus K.</p>
+          <p style="font-size: 0.68rem; color: var(--text-secondary);">Geneva — Verified Owner</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review 2 -->
+    <div class="review-card reveal" style="transition-delay: 0.1s;">
+      <div class="flex gap-1 mb-4"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 300; line-height: 1.75; color: var(--mist); margin-bottom: 20px; font-style: italic;">"The weight distribution is extraordinary. It vanishes on the wrist. Three months in and I still reach to check it just to hold it."</p>
+      <div class="flex items-center gap-3">
+        <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #1A2225, #203035); border: 1px solid rgba(184,151,106,0.3); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--accent); font-family: 'Cormorant Garamond', serif;">SL</div>
+        <div>
+          <p style="font-size: 0.8rem; color: var(--text-primary); font-weight: 400;">Sophia L.</p>
+          <p style="font-size: 0.68rem; color: var(--text-secondary);">New York — Verified Owner</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review 3 -->
+    <div class="review-card reveal" style="transition-delay: 0.2s;">
+      <div class="flex gap-1 mb-4"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 300; line-height: 1.75; color: var(--mist); margin-bottom: 20px; font-style: italic;">"Received it in 38 hours. The box alone took my breath away. The piece inside... I haven't found words. My third purchase from VANTA."</p>
+      <div class="flex items-center gap-3">
+        <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #221525, #301828); border: 1px solid rgba(184,151,106,0.3); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--accent); font-family: 'Cormorant Garamond', serif;">RT</div>
+        <div>
+          <p style="font-size: 0.8rem; color: var(--text-primary); font-weight: 400;">Riku T.</p>
+          <p style="font-size: 0.68rem; color: var(--text-secondary);">Tokyo — Verified Owner</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FINAL CTA
+═══════════════════════════════════════ -->
+<section id="final-cta" class="py-32 px-6 text-center relative overflow-hidden" style="background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(184,151,106,0.07) 0%, transparent 70%);">
+  <div class="max-w-2xl mx-auto relative z-10">
+    <div class="reveal mb-4">
+      <span class="badge">Final Pieces Available</span>
+    </div>
+    <h2 class="reveal" style="font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1.05; margin-bottom: 24px; transition-delay: 0.1s;">
+      Claim Your<br><em style="color: var(--accent);">Series I</em>
+    </h2>
+    <p class="reveal" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.85; max-width: 480px; margin: 0 auto 40px; font-weight: 300; transition-delay: 0.2s;">
+      Series I comprises 144 individually numbered pieces. Once gone, this chapter closes. No re-editions. No compromises.
+    </p>
+    <div class="reveal flex flex-col sm:flex-row gap-4 justify-center" style="transition-delay: 0.3s;">
+      <button class="cta-primary" onclick="handlePurchase()"><span>Reserve — $2,400</span></button>
+      <button class="cta-secondary" onclick="handleWishlist()">Request Private Viewing</button>
+    </div>
+    <p class="reveal mt-6" style="font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 0.05em; transition-delay: 0.4s;">Free insured shipping · Secure payment · 30-day returns</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer class="py-12 px-6 md:px-16" style="border-top: 1px solid rgba(255,255,255,0.05);">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+    <span class="shimmer-text" style="font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; letter-spacing: 0.35em; font-weight: 300;">VANTA</span>
+    <div class="flex gap-8">
+      <a href="#" class="nav-link">Privacy</a>
+      <a href="#" class="nav-link">Terms</a>
+      <a href="#" class="nav-link">Atelier</a>
+      <a href="#" class="nav-link">Contact</a>
+    </div>
+    <p style="font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.05em;">© 2025 VANTA Atelier. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     STICKY EXPRESS CHECKOUT BAR
+═══════════════════════════════════════ -->
+<div id="sticky-bar" class="fixed bottom-0 left-0 right-0 z-40" style="background: rgba(13,13,15,0.97); border-top: 1px solid rgba(184,151,106,0.2); backdrop-filter: blur(20px);">
+  <div class="max-w-5xl mx-auto px-6 py-3 flex items-center gap-4 justify-between">
+    <div class="flex items-center gap-4">
+      <!-- Mini watch icon -->
+      <div style="width: 44px; height: 44px; border: 1px solid rgba(184,151,106,0.25); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(184,151,106,0.04);">
+        <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" style="width: 32px; height: 32px;">
+          <rect x="17" y="4" width="10" height="9" rx="2" fill="#1A1A1F"/>
+          <rect x="11" y="13" width="22" height="18" rx="6" fill="#0F0F13"/>
+          <rect x="12.5" y="14.5" width="19" height="15" rx="5" fill="none" stroke="#B8976A" stroke-width="0.8" opacity="0.6"/>
+          <circle cx="22" cy="22" r="6" fill="#0D0D10"/>
+          <line x1="22" y1="17" x2="22" y2="22" stroke="#B8976A" stroke-width="1" stroke-linecap="round"/>
+          <line x1="22" y1="22" x2="25" y2="22" stroke="#EEEEED" stroke-width="0.8" stroke-linecap="round"/>
+          <circle cx="22" cy="22" r="1.2" fill="#B8976A"/>
+          <rect x="17" y="31" width="10" height="9" rx="2" fill="#1A1A1F"/>
+        </svg>
+      </div>
+      <div>
+        <p style="font-size: 0.8rem; font-weight: 400; color: var(--text-primary);" id="sticky-title">Obsidian Series I</p>
+        <p style="font-size: 0.68rem; color: var(--text-secondary); margin-top: 1px;" id="sticky-variant-text">Matte Obsidian · 1 piece</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 text-right">
+        <span style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; color: var(--text-primary);" id="sticky-price">$2,400</span>
+      </div>
+      <button class="cta-primary" style="padding: 12px 24px; white-space: nowrap;" onclick="handlePurchase()"><span>Buy Now</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TOAST NOTIFICATION
+═══════════════════════════════════════ -->
+<div id="toast" style="position: fixed; top: 24px; right: 24px; z-index: 9999; opacity: 0; transform: translateX(120%); transition: all 0.4s cubic-bezier(0.16,1,0.3,1); background: rgba(13,13,15,0.97); border: 1px solid rgba(184,151,106,0.3); border-radius: 6px; padding: 16px 20px; max-width: 280px; pointer-events: none; backdrop-filter: blur(20px);">
+  <p id="toast-msg" style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;"></p>
+</div>
+
+<script>
+// ─── Cursor ───────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animateCursor() {
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+
+document.querySelectorAll('a, button, .variant-btn, .qty-btn, .tab-btn, .cta-primary, .cta-secondary').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hover-active'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hover-active'));
+});
+
+// ─── Scroll reveal ────────────────────────────────
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ─── Sticky bar ───────────────────────────────────
+const stickyBar = document.getElementById('sticky-bar');
+const heroCta = document.getElementById('main-cta');
+const stickyObserver = new IntersectionObserver(entries => {
+  stickyBar.classList.toggle('visible', !entries[0].isIntersecting);
+}, { threshold: 0 });
+stickyObserver.observe(heroCta);
+
+// ─── Progress bar animate ─────────────────────────
+const progressObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    setTimeout(() => { document.getElementById('progress-bar').style.width = '100%'; }, 300);
+    progressObserver.disconnect();
+  }
+}, { threshold: 0.5 });
+const pb = document.getElementById('progress-bar');
+if (pb) progressObserver.observe(pb.closest('section'));
+
+// ─── Live clock hands ─────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const s = now.getSeconds() + now.getMilliseconds() / 1000;
+  const m = now.getMinutes() + s / 60;
+  const h = (now.getHours() % 12) + m / 60;
+  const sDeg = s * 6 - 180;
+  const mDeg = m * 6 - 180;
+  const hDeg = h * 30 - 180;
+  const sh = document.getElementById('second-hand');
+  const mh = document.getElementById('minute-hand');
+  const hh = document.getElementById('hour-hand');
+  if (sh) sh.setAttribute('transform', `rotate(${sDeg} 160 190)`);
+  if (mh) mh.setAttribute('transform', `rotate(${mDeg} 160 190)`);
+  if (hh) hh.setAttribute('transform', `rotate(${hDeg} 160 190)`);
+  const dt = document.getElementById('date-text');
+  if (dt) dt.textContent = now.getDate();
+}
+updateClock();
+setInterval(updateClock, 50);
+
+// ─── Variant data ─────────────────────────────────
+const variants = {
+  obsidian: {
+    label: 'Matte Obsidian',
+    title: 'Obsidian',
+    price: '$2,400',
+    original: '$2,950',
+    inv: 7,
+    caseColor: '#0F0F13',
+    strapColor: '#1A1A1F',
+    bezelColor: '#B8976A',
+    accentBg: 'rgba(184,151,106,0.06)'
+  },
+  onyx: {
+    label: 'Aged Bronze',
+    title: 'Aged Bronze',
+    price: '$2,650',
+    original: '$3,100',
+    inv: 4,
+    caseColor: '#1A100A',
+    strapColor: '#241505',
+    bezelColor: '#D4956A',
+    accentBg: 'rgba(212,149,106,0.07)'
+  },
+  slate: {
+    label: 'Carbon Slate',
+    title: 'Carbon',
+    price: '$2,200',
+    original: '$2,750',
+    inv: 12,
+    caseColor: '#1E1E22',
+    strapColor: '#2A2A2E',
+    bezelColor: '#A0A0A8',
+    accentBg: 'rgba(160,160,168,0.05)'
+  },
+  ivory: {
+    label: 'Ivory Stone',
+    title: 'Ivory',
+    price: '$2,800',
+    original: '$3,300',
+    inv: 3,
+    caseColor: '#D5CEC4',
+    strapColor: '#C8C0B4',
+    bezelColor: '#B8976A',
+    accentBg: 'rgba(200,192,180,0.06)'
+  }
+};
+
+let currentVariant = 'obsidian';
+let qty = 1;
+
+function applyVariant(key) {
+  const v = variants[key];
+  currentVariant = key;
+
+  // Update text
+  document.getElementById('variant-label').textContent = v.label;
+  document.getElementById('hero-title').textContent = v.title;
+  document.getElementById('inv-count').textContent = v.inv;
+  document.getElementById('inv-variant').textContent = v.label;
+  document.getElementById('sticky-variant-text').textContent = `${v.label} · ${qty} piece${qty > 1 ? 's' : ''}`;
+
+  // Animate price
+  const pd = document.getElementById('price-display');
+  pd.style.opacity = '0'; pd.style.transform = 'translateY(8px)';
+  setTimeout(() => {
+    pd.textContent = v.price;
+    document.getElementById('original-price').textContent = v.original;
+    document.getElementById('sticky-price').textContent = v.price;
+    pd.style.opacity = '1'; pd.style.transform = 'translateY(0)';
+    pd.style.transition = 'opacity 0.4s, transform 0.4s';
+  }, 200);
+
+  // Update SVG colors
+  const caseBody = document.getElementById('case-body');
+  const strapTop = document.getElementById('strap-top');
+  const strapBot = document.getElementById('strap-bot');
+  const bezel = document.getElementById('bezel');
+  const dialBg = document.getElementById('dial-bg');
+  if (caseBody) { caseBody.setAttribute('fill', v.caseColor); }
+  if (strapTop) { strapTop.setAttribute('fill', v.strapColor); }
+  if (strapBot) { strapBot.setAttribute('fill', v.strapColor); }
+  if (bezel) { bezel.setAttribute('stroke', v.bezelColor); }
+  if (dialBg) { dialBg.setAttribute('fill', v.caseColor); }
+
+  // Variant buttons
+  document.querySelectorAll('.variant-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.variant === key);
+  });
+
+  // Inv scarcity color
+  const invDot = document.querySelector('.inv-dot');
+  const invText = document.getElementById('inv-text');
+  if (v.inv <= 5) {
+    if (invDot) invDot.style.background = '#E87C7C';
+    if (invText) invText.style.color = '#E87C7C';
+    invText.querySelector('#inv-count').parentNode.style.color = '#E87C7C';
+  } else {
+    if (invDot) invDot.style.background = '#E8A87C';
+    if (invText) invText.style.color = '#E8A87C';
+  }
+}
+
+document.querySelectorAll('.variant-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyVariant(btn.dataset.variant));
+});
+
+// ─── Quantity ─────────────────────────────────────
+document.getElementById('qty-minus').addEventListener('click', () => {
+  if (qty > 1) {
+    qty--;
+    document.getElementById('qty-display').textContent = qty;
+    document.getElementById('sticky-variant-text').textContent = `${variants[currentVariant].label} · ${qty} piece${qty > 1 ? 's' : ''}`;
+  }
+});
+document.getElementById('qty-plus').addEventListener('click', () => {
+  const max = variants[currentVariant].inv;
+  if (qty < Math.min(5, max)) {
+    qty++;
+    document.getElementById('qty-display').textContent = qty;
+    document.getElementById('sticky-variant-text').textContent = `${variants[currentVariant].label} · ${qty} piece${qty > 1 ? 's' : ''}`;
+  } else {
+    showToast(`Only ${max} pieces available in this finish.`);
+  }
+});
+
+// ─── Tabs ─────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ─── Toast ────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(0)';
+  t.style.pointerEvents = 'auto';
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(120%)';
+    t.style.pointerEvents = 'none';
+  }, 3000);
+}
+
+// ─── Purchase / Wishlist ──────────────────────────
+function handlePurchase() {
+  const v = variants[currentVariant];
+  const btn = document.getElementById('main-cta');
+  btn.querySelector('span').textContent = 'Processing…';
+  btn.style.opacity = '0.7';
+  setTimeout(() => {
+    btn.querySelector('span').textContent = 'Reserve Yours — Express Checkout';
+    btn.style.opacity = '1';
+    showToast(`✦ Reserved: ${qty}x ${v.label} — Redirecting to secure checkout…`);
+  }, 1200);
+}
+
+function handleWishlist() {
+  showToast(`✦ Added to wishlist — We'll notify you of price changes.`);
+}
+
+// ─── Scarcity countdown interval ──────────────────
+let flashInterval = null;
+function startScarcityFlash() {
+  const dot = document.querySelector('.inv-dot');
+  if (!dot) return;
+  clearInterval(flashInterval);
+  flashInterval = setInterval(() => {
+    const v = variants[currentVariant];
+    if (v.inv <= 5) {
+      dot.style.transform = 'scale(1.3)';
+      setTimeout(() => { dot.style.transform = 'scale(1)'; dot.style.transition = 'transform 0.3s'; }, 300);
+    }
+  }, 3500);
+}
+startScarcityFlash();
+
+// ─── Parallax on hero section ─────────────────────
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const watchSvg = document.getElementById('watch-svg');
+  if (watchSvg && window.innerWidth >= 768) {
+    watchSvg.style.transform = `translateY(${scrollY * 0.06}px)`;
+  }
+}, { passive: true });
+
+// ─── Lazy-count inventory realistically ──────────────
+setTimeout(() => {
+  const v = variants[currentVariant];
+  if (v.inv > 1) {
+    // simulate one item selling
+  }
+}, 15000);
+</script>
+</body>
+</html>
