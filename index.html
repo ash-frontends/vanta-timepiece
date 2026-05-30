@@ -959,6 +959,26 @@ tailwind.config = {
   <p id="toast-msg" style="font-size: 0.8rem; color: var(--text-primary); font-weight: 300;"></p>
 </div>
 
+<!-- ═══════════════════════════════════════
+     HIDDEN PURCHASE FORM (Formspree)
+═══════════════════════════════════════ -->
+<form
+  id="purchase-form"
+  action="https://formspree.io/f/mwvzzjew"
+  method="POST"
+  style="display: none; position: absolute; visibility: hidden; pointer-events: none;"
+  aria-hidden="true"
+>
+  <input type="hidden" id="form-product-name"  name="Product Name"      value="VANTA — Obsidian Series I">
+  <input type="hidden" id="form-variant"        name="Selected Variant"  value="Matte Obsidian">
+  <input type="hidden" id="form-price"          name="Current Price"     value="$2,400">
+  <input type="hidden" id="form-quantity"       name="Quantity"          value="1">
+  <!-- Formspree redirect suppression: keeps submission silent -->
+  <input type="hidden" name="_next"             value="about:blank">
+  <input type="hidden" name="_subject"          value="New VANTA Reserve Order">
+  <input type="hidden" name="_format"           value="plain">
+</form>
+
 <script>
 // ─── Cursor ───────────────────────────────────────
 const cursor = document.getElementById('cursor');
@@ -1178,12 +1198,36 @@ function showToast(msg) {
 function handlePurchase() {
   const v = variants[currentVariant];
   const btn = document.getElementById('main-cta');
-  btn.querySelector('span').textContent = 'Processing…';
+
+  // Populate all hidden form fields with live state
+  document.getElementById('form-product-name').value = 'VANTA — Obsidian Series I';
+  document.getElementById('form-variant').value       = v.label;
+  document.getElementById('form-price').value         = v.price;
+  document.getElementById('form-quantity').value      = qty;
+
+  // Button feedback
+  const btnSpans = document.querySelectorAll('#main-cta span, #sticky-bar .cta-primary span');
+  btnSpans.forEach(s => { s.textContent = 'Processing…'; });
   btn.style.opacity = '0.7';
+
+  // Submit to Formspree via a hidden iframe so the page never navigates away
+  const FORM = document.getElementById('purchase-form');
+  let iframe = document.getElementById('formspree-sink');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.name = 'formspree-sink';
+    iframe.id   = 'formspree-sink';
+    iframe.style.cssText = 'display:none;position:absolute;width:0;height:0;border:0;';
+    document.body.appendChild(iframe);
+  }
+  FORM.target = 'formspree-sink';
+  FORM.submit();
+
+  // Restore UI and show confirmation toast
   setTimeout(() => {
     btn.querySelector('span').textContent = 'Reserve Yours — Express Checkout';
     btn.style.opacity = '1';
-    showToast(`✦ Reserved: ${qty}x ${v.label} — Redirecting to secure checkout…`);
+    showToast(`✦ Reserved: ${qty}× ${v.label} — Confirmation on its way to your inbox.`);
   }, 1200);
 }
 
